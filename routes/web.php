@@ -39,3 +39,47 @@ Route::get('/pertemuan2', function () {
         'status' => $status,
     ]);
 });
+
+Route::get('/pertemuan3', function () {
+    return view('pertemuan3');
+});
+
+Route::post('/pertemuan3', function (\Illuminate\Http\Request $request) {
+    // Bersihkan spasi di awal/akhir sebelum validasi
+    $request->merge([
+        'nama'  => trim($request->input('nama', '')),
+        'email' => trim($request->input('email', '')),
+        'usia'  => trim($request->input('usia', '')),
+        'nim'   => trim($request->input('nim', '')),
+    ]);
+
+    $validated = $request->validate([
+        'nama'  => 'required|string|max:255',
+        'email' => 'required|email',
+        'usia'  => 'required|integer|min:1|max:120',
+        'nim'   => ['required', 'regex:/^[0-9]{8,12}$/'],
+    ], [
+        'nama.required'  => 'Nama wajib diisi.',
+        'nama.max'       => 'Nama maksimal 255 karakter.',
+        'email.required' => 'Email wajib diisi.',
+        'email.email'    => 'Format email tidak valid.',
+        'usia.required'  => 'Usia wajib diisi.',
+        'usia.integer'   => 'Usia harus berupa angka.',
+        'usia.min'       => 'Usia tidak valid.',
+        'usia.max'       => 'Usia tidak valid.',
+        'nim.required'   => 'NIM wajib diisi.',
+        'nim.regex'      => 'NIM harus berupa angka 8-12 digit.',
+    ]);
+
+    // Sanitasi output agar aman dari tag HTML/XSS
+    $namaAman  = strip_tags($validated['nama']);
+    $emailAman = strip_tags($validated['email']);
+
+    return view('pertemuan3', [
+        'success' => true,
+        'nama'  => $namaAman,
+        'email' => $emailAman,
+        'usia'  => $validated['usia'],
+        'nim'   => $validated['nim'],
+    ]);
+});
